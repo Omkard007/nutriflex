@@ -1,0 +1,97 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique   // maps to Clerk user
+  name      String?
+  email     String?
+  age       Int?
+  weight    Float?   // current weight in kg
+  height    Float?   // height in cm
+  gender    String?  // "male" or "female"
+  
+  // Onboarding status
+
+  
+  // Fitness goals and preferences
+  fitnessGoal        String?  // "weight_loss", "muscle_gain", "maintenance", "endurance"
+  activityLevel      String?  // "sedentary", "lightly_active", "moderately_active", "very_active", "extremely_active"
+  workoutPreference  String?  // "home", "gym", "both"
+  workoutDays        Int?     // days per week
+  
+  // Dietary preferences
+  dietaryRestrictions String[] // array of restrictions
+  mealsPerDay        Int    // preferred number of meals
+  
+  // Calculated health metrics
+  bmi                Float?
+  bmr                Float?   // Basal Metabolic Rate
+  tdee               Float?   // Total Daily Energy Expenditure
+  targetCalories     Float?
+  targetProtein      Float?
+  targetCarbs        Float?
+  targetFat          Float?
+  
+  // Current plans
+  currentWorkoutPlan String?  // JSON string of workout plan
+  currentDietPlan    String?  // JSON string of diet plan
+
+  // Relations
+  weightLogs  WeightLog[]
+  workouts    Workout[]
+  meals       Meal[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WeightLog {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  date      DateTime @default(now())
+  weight    Float
+  notes     String?  // Added optional notes field
+}
+
+model Workout {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String   // Added workout name
+  type        String   // "cardio", "strength", "flexibility", etc.
+  duration    Int?     // Added duration in minutes
+  calories    Int?     // Made calories optional
+  exercises   String?  // JSON string of exercises performed
+  notes       String?  // Added notes field
+  completed   Boolean  @default(false) // Added completion status
+  date        DateTime @default(now())
+}
+
+model Meal {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  name      String   // e.g. "Breakfast", "Lunch"
+  foods     String?  // JSON string of foods consumed
+  calories  Int
+  protein   Float
+  carbs     Float
+  fat       Float
+  fiber     Float?   // Added fiber tracking
+  sugar     Float?   // Added sugar tracking
+  sodium    Float?   // Added sodium tracking
+  createdAt DateTime @default(now())
+}
